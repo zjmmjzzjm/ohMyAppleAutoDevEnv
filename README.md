@@ -11,6 +11,7 @@
 | `mobilecli` | 读取 UI 树、点击、滑动、输入，并按需查看设备日志和崩溃报告 |
 | XCUITest | 用固定测试数据和断言验收关键流程，生成 `.xcresult` |
 | `asc` | 上传签名好的 `.ipa` 到 App Store Connect，查询构建处理状态 |
+| `gh` | 查询 GitHub 仓库、Issue、PR 和 Actions |
 
 ## Codex Marketplace
 
@@ -221,6 +222,30 @@ asc --profile ios-release builds upload --app "$APP_ID" --ipa "$IPA_PATH" --wait
 ```
 
 保存上传回执中的构建 ID。需要复查时运行 `asc --profile ios-release builds info --build-id "$BUILD_ID"`。构建处理完成后，可在 App Store Connect 中选择它分发给 TestFlight 测试员或提交审核。
+
+## 用 gh 访问 GitHub
+
+本地 Codex 可以直接调用 GitHub 官方 CLI `gh`。如果项目已经通过 SSH 拉取和推送，用下面的命令登录 GitHub.com，并沿用已有 SSH 密钥。 [GitHub CLI 登录说明](https://cli.github.com/manual/gh_auth_login)
+
+```sh
+brew install gh
+gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web --clipboard
+```
+
+按终端提示打开 GitHub 授权页，粘贴 `gh` 复制到剪贴板的一次性设备码，用目标 GitHub 账号确认授权。在 macOS 上，`gh` 在系统钥匙串可用时将凭据保存在钥匙串。 [GitHub CLI 认证文档](https://docs.github.com/en/github-cli/github-cli/authenticating-with-github-cli)
+
+把 `owner/repo` 换成要访问的仓库。下面的命令用于检查登录、仓库权限和常见的只读操作。
+
+```sh
+REPO='owner/repo'
+gh auth status --hostname github.com
+gh repo view "$REPO" --json nameWithOwner,defaultBranchRef,viewerPermission
+gh issue list --repo "$REPO" --limit 5
+gh pr list --repo "$REPO" --limit 5
+gh run list --repo "$REPO" --limit 5
+```
+
+本地交互登录使用所选账号的权限。若脚本或独立 Agent 只需访问指定仓库，可创建 Fine-grained PAT，选中仓库并只授予任务所需权限，再通过密钥管理器把它注入进程的 `GH_TOKEN`。GitHub Actions 可把内置的 `github.token` 传给 `GH_TOKEN`，并用工作流的 `permissions` 限定权限。 [PAT 权限说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [Actions token](https://docs.github.com/en/actions/concepts/security/github_token)
 
 ## 采用前的真机 PoC
 

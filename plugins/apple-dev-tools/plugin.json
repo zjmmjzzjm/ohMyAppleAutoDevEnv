@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "apple-dev-tools",
+  "version": "0.1.0",
+  "description": "Debug on physical iPhones and upload signed iOS builds to App Store Connect.",
+  "repository": "https://github.com/zjmmjzzjm/ohMyAppleAutoDevEnv",
+  "keywords": ["ios", "iphone", "xcode", "app-store-connect"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Apple Dev Tools",
+        "shortDescription": "iPhone device debugging and App Store Connect uploads.",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}
